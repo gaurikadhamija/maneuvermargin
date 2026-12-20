@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile and UI preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "defaultUnits": { "type": "string", "enum": ["metric", "imperial"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "WorkspaceRef": {
+      "title": "User Workspace Reference",
+      "description": "Per-user index document enabling secure list queries of owned and shared workspaces.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["owner", "editor", "viewer"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "name", "ownerId", "role", "joinedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Independent road-safety engineering workspace.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 80 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "visibility": { "type": "string", "enum": ["private", "shared"] },
+        "archived": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 100 },
+        "projectCount": { "type": "number" },
+        "scenarioCount": { "type": "number" },
+        "runCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "visibility", "archived", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "Workspace Member",
+      "description": "Authoritative RBAC membership entry inside a workspace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["owner", "editor", "viewer"] },
+        "status": { "type": "string", "enum": ["active", "pending"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "role", "status", "joinedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Road-safety engineering study belonging to a workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "location": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["planning", "in_progress", "analysis_complete", "archived"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "title", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Scenario": {
+      "title": "Scenario",
+      "description": "Saved full road, rider, pedestrian, surface, and solver configuration.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 800 },
+        "configuration": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "name", "configuration", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SimulationRun": {
+      "title": "Simulation Run",
+      "description": "Persisted deterministic physics and Monte Carlo simulation result.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "scenarioId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "manoeuvreType": { "type": "string", "enum": ["braking", "steering", "combined", "all"] },
+        "inputParameters": { "type": "object" },
+        "results": { "type": "object" },
+        "assumptions": { "type": "string", "maxLength": 1000 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "name", "manoeuvreType", "inputParameters", "results", "createdBy", "createdAt"]
+    },
+    "InterventionExperiment": {
+      "title": "Intervention Experiment",
+      "description": "Saved baseline vs modified street intervention comparison.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "baseline": { "type": "object" },
+        "intervention": { "type": "object" },
+        "comparisonResults": { "type": "object" },
+        "assumptions": { "type": "string", "maxLength": 1000 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "name", "baseline", "intervention", "comparisonResults", "createdBy", "createdAt"]
+    },
+    "Invitation": {
+      "title": "Workspace Invitation",
+      "description": "Pending or resolved role invitation to collaborate in a workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceName": { "type": "string", "maxLength": 120 },
+        "invitedEmail": { "type": "string", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["editor", "viewer"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "invitedBy": { "type": "string", "maxLength": 128 },
+        "invitedByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "workspaceName", "invitedEmail", "role", "status", "invitedBy", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Audit log of actions taken inside a workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "action": { "type": "string", "maxLength": 180 },
+        "target": { "type": "string", "maxLength": 160 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "userName", "action", "timestamp"]
+    },
+    "Dossier": {
+      "title": "Research Dossier",
+      "description": "Engineering dossier linking projects, scenarios, simulation runs, assumptions, and limitations.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "assumptions": { "type": "string", "maxLength": 1500 },
+        "parameterSources": { "type": "string", "maxLength": 1200 },
+        "limitations": { "type": "string", "maxLength": 1500 },
+        "linkedScenarioIds": { "type": "array", "items": { "type": "string" } },
+        "linkedRunIds": { "type": "array", "items": { "type": "string" } },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "title", "summary", "assumptions", "limitations", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Generated Report",
+      "description": "Metadata record of an exported PDF/CSV/JSON report.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "format": { "type": "string", "enum": ["pdf", "csv", "json"] },
+        "scope": { "type": "string", "enum": ["workspace", "scenario", "intervention", "dossier"] },
+        "summary": { "type": "string", "maxLength": 800 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "title", "format", "scope", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles."
+    },
+    "/users/{userId}/workspaceRefs/{workspaceId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRef" },
+      "description": "Index of workspaces a user owns or has joined."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Engineering workspaces."
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Workspace member roster and roles."
+    },
+    "/workspaces/{workspaceId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects inside a workspace."
+    },
+    "/workspaces/{workspaceId}/scenarios/{scenarioId}": {
+      "schema": { "$ref": "#/entities/Scenario" },
+      "description": "Saved road scenarios inside a workspace."
+    },
+    "/workspaces/{workspaceId}/simulationRuns/{runId}": {
+      "schema": { "$ref": "#/entities/SimulationRun" },
+      "description": "Saved simulation history runs."
+    },
+    "/workspaces/{workspaceId}/interventionExperiments/{experimentId}": {
+      "schema": { "$ref": "#/entities/InterventionExperiment" },
+      "description": "Saved intervention comparison experiments."
+    },
+    "/workspaces/{workspaceId}/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Workspace-scoped pending invitations."
+    },
+    "/workspaces/{workspaceId}/activityLogs/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Workspace activity log entries."
+    },
+    "/workspaces/{workspaceId}/dossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/Dossier" },
+      "description": "Engineering research dossiers."
+    },
+    "/workspaces/{workspaceId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Exported report metadata logs."
+    },
+    "/userInvitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Email-indexed invitations for Shared With Me inbox."
+    }
+  }
+}

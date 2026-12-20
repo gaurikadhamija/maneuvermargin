@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #100F0E;
+  --color-charcoal: #191715;
+  --color-espresso: #27221E;
+  --color-bronze-edge: #45352B;
+  --color-copper: #A47753;
+  --color-amber-glow: #D99A65;
+  --color-champagne: #EBC19C;
+  --color-ivory: #F4E9DD;
+  --color-feasible: #8CA67B;
+  --color-insufficient: #C75D4B;
+
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  background-color: #100F0E;
+  color: #F4E9DD;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #100F0E;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom translucent surface panel (no backdrop-blur over WebGL for smooth software WebGL performance) */
+.mm-panel {
+  background: rgba(25, 23, 21, 0.86);
+  border: 1px solid rgba(69, 53, 43, 0.85);
+}
+
+.mm-panel-deep {
+  background: rgba(16, 15, 14, 0.90);
+  border: 1px solid rgba(69, 53, 43, 0.72);
+}
+
+.mm-panel-elevated {
+  background: rgba(39, 34, 30, 0.88);
+  border: 1px solid rgba(164, 119, 83, 0.42);
+}
+
+/* Custom amber engineering range slider */
+input[type="range"].mm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: #45352B;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].mm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #D99A65;
+  border: 2px solid #100F0E;
+  box-shadow: 0 0 0 1px rgba(235, 193, 156, 0.7), 0 0 10px rgba(217, 154, 101, 0.55);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+input[type="range"].mm-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: #EBC19C;
+}
+
+input[type="range"].mm-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #D99A65;
+  border: 2px solid #100F0E;
+  box-shadow: 0 0 0 1px rgba(235, 193, 156, 0.7), 0 0 10px rgba(217, 154, 101, 0.55);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+input[type="range"].mm-slider:focus-visible {
+  outline: 2px solid #EBC19C;
+  outline-offset: 6px;
+}
+
+/* Light rail animated dash flow */
+@keyframes mm-rail-flow {
+  0% {
+    stroke-dashoffset: 120;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.mm-rail-animate {
+  stroke-dasharray: 18 14;
+  animation: mm-rail-flow 2.8s linear infinite;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #100F0E;
+}
+::-webkit-scrollbar-thumb {
+  background: #45352B;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A47753;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-rail-animate {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Workspace dashboard visuals (workspace-only classes; landing untouched) ── */
+.mm-card {
+  background: linear-gradient(180deg, rgba(34, 30, 26, 0.92), rgba(25, 23, 21, 0.92));
+  border: 1px solid rgba(69, 53, 43, 0.85);
+  box-shadow: 0 1px 0 rgba(235, 193, 156, 0.05) inset, 0 12px 28px -18px rgba(0, 0, 0, 0.7);
+}
+.mm-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms, box-shadow 200ms;
+  will-change: transform;
+}
+.mm-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(217, 154, 101, 0.16), transparent 60%);
+  transition: opacity 200ms;
+}
+.mm-tilt:hover { border-color: rgba(217, 154, 101, 0.7); box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.85); }
+.mm-tilt:hover::after { opacity: 1; }
+
+.mm-persp-wrap { perspective: 1000px; }
+.mm-road-tilt { transform-origin: 400px 128px; }
+
+@keyframes mm-dash-scroll { to { stroke-dashoffset: -24; } }
+.mm-dash-scroll { animation: mm-dash-scroll 0.9s linear infinite; }
+@keyframes mm-dash-scroll-x { to { stroke-dashoffset: -52; } }
+.mm-dash-scroll-x { animation: mm-dash-scroll-x 1.4s linear infinite; }
+
+@keyframes mm-car-approach {
+  0% { transform: translate(0, -42px) scale(0.55); opacity: 0.2; }
+  15% { opacity: 1; }
+  70% { transform: translate(0, 18px) scale(1.1); }
+  100% { transform: translate(0, 34px) scale(1.2); }
+}
+.mm-car-approach {
+  transform-origin: 120px 100px;
+  animation: mm-car-approach 4s cubic-bezier(0.3, 0.6, 0.4, 1) infinite;
+}
+
+@keyframes mm-draw { from { stroke-dasharray: 400; stroke-dashoffset: 400; } to { stroke-dasharray: 400; stroke-dashoffset: 0; } }
+.mm-draw { animation: mm-draw 1.2s ease-out both; }
+
+@keyframes mm-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(140, 166, 123, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(140, 166, 123, 0); } }
+.mm-live-dot { width: 8px; height: 8px; border-radius: 9999px; background: #8CA67B; animation: mm-pulse-ring 1.8s ease-out infinite; }
+
+@keyframes mm-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.mm-rise { animation: mm-rise 480ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.mm-grid-bg {
+  background-image: linear-gradient(rgba(69, 53, 43, 0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(69, 53, 43, 0.28) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ── Workspace typography refinements (scoped: landing page untouched) ── */
+.mm-card h2.font-display,
+.mm-card h3.font-display {
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+.mm-card .font-mono-num,
+.mm-card .font-display.tabular-nums {
+  font-feature-settings: "tnum" 1, "zero" 1;
+  letter-spacing: -0.01em;
+}
+.mm-card summary { font-weight: 600; letter-spacing: 0.005em; }
+.mm-card table { border-collapse: collapse; }
+.mm-card table th { font-weight: 600; font-size: 10.5px; }
+canvas { outline: none; }

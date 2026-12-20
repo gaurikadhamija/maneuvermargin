@@ -1,0 +1,388 @@
+import { InterventionMeta, ScenarioDefinition } from '../simulation/types';
+
+export const SCENARIOS: ScenarioDefinition[] = [
+  {
+    id: 'blind-crossing',
+    index: '01',
+    title: 'Blind Crossing',
+    subtitle: 'Occluded kerbside sightline',
+    description:
+      'A pedestrian emerges from behind a parked hatchback positioned metres upstream of an unmarked urban crossing, delaying rider detection until the final approach.',
+    focusTag: 'Sightline Occlusion',
+    environmentNote: 'Two-lane mixed urban arterial · kerbside parking',
+    defaultMode: 'all',
+    params: {
+      riderSpeedKmh: 48,
+      pedSpeedMs: 1.5,
+      reactionTimeS: 0.95,
+      friction: 0.74,
+      visibilityM: 32,
+      lateralSpaceM: 2.6,
+      pedBehavior: 'steady',
+      hasParkedVehicle: true,
+      parkedVehicleOffsetM: 2.8,
+      crossingRelocatedM: 0,
+      hasRefugeIsland: false,
+      hasTrafficCalming: false,
+      improvedLighting: false,
+    },
+    recommendedInterventions: {
+      removeObstruction: true,
+      relocateCrossing: true,
+    },
+  },
+  {
+    id: 'sudden-intrusion',
+    index: '02',
+    title: 'Sudden Intrusion',
+    subtitle: 'High-speed entry into travel lane',
+    description:
+      'A pedestrian steps abruptly from the footpath and dashes into the rider lane with compressed time-to-collision, testing emergency brake onset and steering torque.',
+    focusTag: 'Compressed TTC',
+    environmentNote: 'Bus-stop approach · dusk visibility',
+    defaultMode: 'combined',
+    params: {
+      riderSpeedKmh: 54,
+      pedSpeedMs: 2.4,
+      reactionTimeS: 1.05,
+      friction: 0.72,
+      visibilityM: 28,
+      lateralSpaceM: 2.4,
+      pedBehavior: 'dash',
+      hasParkedVehicle: true,
+      parkedVehicleOffsetM: 3.4,
+      crossingRelocatedM: 0,
+      hasRefugeIsland: false,
+      hasTrafficCalming: false,
+      improvedLighting: false,
+    },
+    recommendedInterventions: {
+      reduceSpeed: true,
+      trafficCalming: true,
+    },
+  },
+  {
+    id: 'limited-escape',
+    index: '03',
+    title: 'Limited Escape Space',
+    subtitle: 'Constrained lateral corridor',
+    description:
+      'Roadside encroachment and adjacent traffic leave only a narrow lateral lane shift corridor. Steering demands surge past comfortable two-wheeler roll limits.',
+    focusTag: 'Lateral Clearance',
+    environmentNote: 'Narrow market street · constrained shoulder',
+    defaultMode: 'steering',
+    params: {
+      riderSpeedKmh: 46,
+      pedSpeedMs: 1.6,
+      reactionTimeS: 0.9,
+      friction: 0.75,
+      visibilityM: 36,
+      lateralSpaceM: 1.35,
+      pedBehavior: 'steady',
+      hasParkedVehicle: false,
+      parkedVehicleOffsetM: 4.5,
+      crossingRelocatedM: 0,
+      hasRefugeIsland: false,
+      hasTrafficCalming: false,
+      improvedLighting: false,
+    },
+    recommendedInterventions: {
+      reduceSpeed: true,
+      addRefugeIsland: true,
+    },
+  },
+  {
+    id: 'wet-surface',
+    index: '04',
+    title: 'Wet Surface',
+    subtitle: 'Monsoon tyre-road grip loss',
+    description:
+      'Damp asphalt reduces effective friction coefficient toward 0.36. Both stopping distance and minimum steering duration expand dramatically under monsoon conditions.',
+    focusTag: 'Friction Deficit',
+    environmentNote: 'Post-rain tarmac · oil sheen risk',
+    defaultMode: 'braking',
+    params: {
+      riderSpeedKmh: 50,
+      pedSpeedMs: 1.45,
+      reactionTimeS: 1.0,
+      friction: 0.36,
+      visibilityM: 26,
+      lateralSpaceM: 2.8,
+      pedBehavior: 'steady',
+      hasParkedVehicle: true,
+      parkedVehicleOffsetM: 4.0,
+      crossingRelocatedM: 0,
+      hasRefugeIsland: false,
+      hasTrafficCalming: false,
+      improvedLighting: false,
+    },
+    recommendedInterventions: {
+      trafficCalming: true,
+      improveVisibility: true,
+    },
+  },
+  {
+    id: 'unpredictable-pedestrian',
+    index: '05',
+    title: 'Unpredictable Pedestrian',
+    subtitle: 'Mid-lane hesitation and uncertainty',
+    description:
+      'The pedestrian begins crossing, pauses briefly in the live lane, then resumes walking—disrupting the rider’s mental prediction of where the conflict zone will settle.',
+    focusTag: 'Behavioural Uncertainty',
+    environmentNote: 'Uncontrolled crossing · peak footfall',
+    defaultMode: 'combined',
+    params: {
+      riderSpeedKmh: 45,
+      pedSpeedMs: 1.65,
+      reactionTimeS: 1.0,
+      friction: 0.70,
+      visibilityM: 34,
+      lateralSpaceM: 2.9,
+      pedBehavior: 'hesitate',
+      hasParkedVehicle: false,
+      parkedVehicleOffsetM: 4.2,
+      crossingRelocatedM: 0,
+      hasRefugeIsland: false,
+      hasTrafficCalming: false,
+      improvedLighting: false,
+    },
+    recommendedInterventions: {
+      addRefugeIsland: true,
+      reduceSpeed: true,
+    },
+  },
+  {
+    id: 'complex-manoeuvre',
+    index: '06',
+    title: 'Complex Manoeuvre',
+    subtitle: 'Coupled braking and evasive steering',
+    description:
+      'Neither pure braking nor pure steering provides comfortable margin alone. The rider must share available tyre grip across longitudinal deceleration and lateral lean.',
+    focusTag: 'Friction Circle',
+    environmentNote: 'High-speed ring road connector · dusk',
+    defaultMode: 'all',
+    params: {
+      riderSpeedKmh: 58,
+      pedSpeedMs: 1.7,
+      reactionTimeS: 0.92,
+      friction: 0.56,
+      visibilityM: 32,
+      lateralSpaceM: 2.75,
+      pedBehavior: 'steady',
+      hasParkedVehicle: true,
+      parkedVehicleOffsetM: 3.6,
+      crossingRelocatedM: 0,
+      hasRefugeIsland: false,
+      hasTrafficCalming: false,
+      improvedLighting: false,
+    },
+    recommendedInterventions: {
+      removeObstruction: true,
+      reduceSpeed: true,
+      improveVisibility: true,
+    },
+  },
+  {
+    id: 'road-redesign',
+    index: '07',
+    title: 'Road Redesign',
+    subtitle: 'Before and after street intervention',
+    description:
+      'Compare the exact same two-wheeler encounter before and after removing kerbside parking, relocating the crossing, adding a refuge island, and introducing speed calming.',
+    focusTag: 'Geometry Intervention',
+    environmentNote: 'Urban retrofit benchmark · refuge island',
+    defaultMode: 'all',
+    params: {
+      riderSpeedKmh: 48,
+      pedSpeedMs: 1.5,
+      reactionTimeS: 0.95,
+      friction: 0.68,
+      visibilityM: 28,
+      lateralSpaceM: 2.6,
+      pedBehavior: 'steady',
+      hasParkedVehicle: true,
+      parkedVehicleOffsetM: 2.6,
+      crossingRelocatedM: 0,
+      hasRefugeIsland: false,
+      hasTrafficCalming: false,
+      improvedLighting: false,
+    },
+    recommendedInterventions: {
+      removeObstruction: true,
+      relocateCrossing: true,
+      addRefugeIsland: true,
+      trafficCalming: true,
+      improveVisibility: true,
+    },
+  },
+];
+
+export const INTERVENTIONS: InterventionMeta[] = [
+  {
+    key: 'removeObstruction',
+    index: '01',
+    label: 'Remove Visibility Obstruction',
+    shortLabel: 'Clear Parking',
+    description: 'Clears the kerbside parked vehicle upstream of the zebra crossing.',
+    mechanism: 'Eliminates geometric occlusion ray-blockage and restores full approach sightline.',
+  },
+  {
+    key: 'reduceSpeed',
+    index: '02',
+    label: 'Reduce Approach Speed',
+    shortLabel: 'Lower Speed',
+    description: 'Drops target corridor speed by 24% through geometric lane framing.',
+    mechanism: 'Braking distance shrinks quadratically with velocity (v² / 2μg).',
+  },
+  {
+    key: 'relocateCrossing',
+    index: '03',
+    label: 'Relocate Pedestrian Crossing',
+    shortLabel: 'Shift Crossing',
+    description: 'Moves the crossing 6.5 m downstream away from the kerbside blind zone.',
+    mechanism: 'Increases effective rider sight distance and reaction runway before impact line.',
+  },
+  {
+    key: 'addRefugeIsland',
+    index: '04',
+    label: 'Add Central Refuge Island',
+    shortLabel: 'Refuge Island',
+    description: 'Installs a raised median island with warm bollards splitting the crossing.',
+    mechanism: 'Limits pedestrian exposure to one direction at a time and caps mid-lane conflict.',
+  },
+  {
+    key: 'trafficCalming',
+    index: '05',
+    label: 'Introduce Traffic Calming',
+    shortLabel: 'Speed Table',
+    description: 'Adds a raised flat-top speed table ahead of the crossing approach.',
+    mechanism: 'Physically dampens incoming two-wheeler velocity by 22% before hazard onset.',
+  },
+  {
+    key: 'improveVisibility',
+    index: '06',
+    label: 'Improve Street Lighting',
+    shortLabel: 'High-CRI Lights',
+    description: 'Upgrades overhead warm-amber illumination across the pedestrian deck.',
+    mechanism: 'Extends effective visibility by 14 m and lowers detection reaction lag by 0.14 s.',
+  },
+];
+
+export interface DossierSection {
+  id: string;
+  index: string;
+  title: string;
+  equation: string;
+  equationNote: string;
+  summary: string;
+  points: string[];
+  chartType: 'stopping' | 'friction' | 'uncertainty' | 'histogram';
+}
+
+export const DOSSIERS: DossierSection[] = [
+  {
+    id: 'braking-analysis',
+    index: '01',
+    title: 'Braking Analysis',
+    equation: 'd_s = v_0 · t_r + v_0² / (2 · μ · g)',
+    equationNote: 'Total stopping distance combines perception-reaction travel and kinetic dissipation.',
+    summary:
+      'During the perception-reaction interval, the two-wheeler continues at full approach speed. Once braking engages, maximum longitudinal deceleration is bounded by tyre-road friction coefficient μ and gravity g.',
+    points: [
+      'Doubling approach speed quadruples the pure braking distance component.',
+      'Sightline occlusion adds hidden delay before perception-reaction can even begin.',
+      'Wet monsoon tarmac cuts μ from ~0.75 to ~0.36, more than doubling required braking runway.',
+    ],
+    chartType: 'stopping',
+  },
+  {
+    id: 'steering-feasibility',
+    index: '02',
+    title: 'Steering Feasibility',
+    equation: 'a_y(t) = (2π · Δy / T²) · sin(2πt / T)',
+    equationNote: 'Minimum-jerk raised-cosine lane change lateral acceleration profile.',
+    summary:
+      'An evasive swerve trades lateral displacement Δy against maneuver duration T. Because two-wheelers must roll to generate cornering force, usable lateral acceleration is capped below the raw sliding friction limit.',
+    points: [
+      'Two-wheeler roll-angle stability caps comfortable lateral grip around 0.78 · μ · g.',
+      'When lateral escape space Δy shrinks due to kerb encroachment, collision clearance drops rapidly.',
+      'At high speeds, steering often requires less distance than pure braking—provided escape space exists.',
+    ],
+    chartType: 'friction',
+  },
+  {
+    id: 'friction-circle',
+    index: '03',
+    title: 'Friction-Circle Constraint',
+    equation: '(a_x / μg)² + (a_y / μg)² ≤ 1',
+    equationNote: 'Vector sum of longitudinal and lateral tyre forces cannot exceed available adhesion.',
+    summary:
+      'When a rider brakes and steers simultaneously, the contact patch must share a single finite grip budget. Requesting full braking while initiating sharp lean risks front-wheel lock or low-side slide.',
+    points: [
+      'Points inside the amber circle represent dynamically stable road-holding maneuvers.',
+      'Combined avoidance apportions brake torque smoothly as lateral lean acceleration rises.',
+      'Reduced surface friction contracts the entire circle radius proportionally to μ.',
+    ],
+    chartType: 'friction',
+  },
+  {
+    id: 'pedestrian-uncertainty',
+    index: '04',
+    title: 'Pedestrian Trajectory Uncertainty',
+    equation: 'z_p(t) = z_0 − ∫ v_p(τ, β) dτ',
+    equationNote: 'Pedestrian crossing progression conditioned on behavioural mode β.',
+    summary:
+      'Unlike rail-bound vehicles, vulnerable road users hesitate, accelerate unexpectedly, or step backward mid-crossing. Deterministic single-line checks underestimate real-world risk.',
+    points: [
+      'Steady crossings provide predictable arrival times at the conflict point.',
+      'Mid-lane hesitation prolongs conflict-zone occupancy and can invert optimal steering direction.',
+      'Dashing entries compress TTC before the rider completes initial brake lever reach.',
+    ],
+    chartType: 'uncertainty',
+  },
+  {
+    id: 'maneuver-margin',
+    index: '05',
+    title: 'Manoeuvre Margin',
+    equation: 'M_d = d_avail − (v_0 · t_r,eff + v_0² / 2μg)',
+    equationNote: 'Spare metres (or deficit) remaining between rider start and pedestrian crossing line.',
+    summary:
+      'ManeuverMargin translates coupled kinematics into physical space: every metre gained through clearer sightlines, lower speeds, or relocated crossings expands the forgiveness envelope for human error.',
+    points: [
+      'Positive margin (+m) means the encounter resolves with physical clearance buffer.',
+      'Negative margin (−m) indicates braking alone cannot arrest the two-wheeler before the crossing.',
+      'Street geometry directly controls d_avail before any rider input occurs.',
+    ],
+    chartType: 'stopping',
+  },
+  {
+    id: 'btn-stn',
+    index: '06',
+    title: 'BTN and STN Threat Numbers',
+    equation: 'BTN = a_x,req / a_x,max  ·  STN = a_y,req / a_y,max',
+    equationNote: 'Normalized braking and steering threat indices relative to physical tyre limits.',
+    summary:
+      'Brake Threat Number (BTN) and Steer Threat Number (STN) measure how hard a rider must demand their brakes or steering relative to the maximum physically possible on that road surface.',
+    points: [
+      'Values below 0.8 indicate comfortable avoidance with spare grip reserve.',
+      'Values between 0.8 and 1.0 indicate marginal near-limit maneuvering.',
+      'Values exceeding 1.0 indicate physical infeasibility for that isolated maneuver.',
+    ],
+    chartType: 'uncertainty',
+  },
+  {
+    id: 'monte-carlo',
+    index: '07',
+    title: 'Monte Carlo Simulation',
+    equation: 'P(feasible) = (1 / N) · Σ 𝟙[clearance_i ≥ 0.2 m]',
+    equationNote: 'Seeded 320-trial stochastic sweep across grip, speed, and human reaction variance.',
+    summary:
+      'Real urban encounters vary across rider alertness, tyre wear, subtle speed drift, and pedestrian pace. Running hundreds of perturbed simulations reveals whether an intervention yields robust safety or fragile luck.',
+    points: [
+      'Each trial perturbs reaction time (σ = 0.16 s), surface μ (σ = 0.06), and approach speed (σ = 3.2 km/h).',
+      'The 5th-percentile clearance highlights worst-case tail outcomes for typical riders.',
+      'Structural road redesigns shift the entire probability mass rightward into the feasible zone.',
+    ],
+    chartType: 'histogram',
+  },
+];
