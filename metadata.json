@@ -1,0 +1,6 @@
+{
+  "name": "ManeuverMargin",
+  "description": "An interactive 3D road-safety physics simulation exploring braking, steering, sightline occlusion, and urban road interventions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

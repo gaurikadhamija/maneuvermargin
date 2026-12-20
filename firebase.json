@@ -1,0 +1,7 @@
+{
+  "functions": [{ "source": "functions", "codebase": "default", "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"] }],
+  "firestore": [{
+    "database": "ai-studio-maneuvermargin-673206a6-c057-4af5-a39e-43d64f2d9247",
+    "rules": "firestore.rules"
+  }]
+}
