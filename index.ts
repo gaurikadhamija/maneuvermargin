@@ -1,72 +1,104 @@
-import express, { type Request, type Response, type NextFunction } from 'express';
-import cors from 'cors';
-import { randomUUID } from 'node:crypto';
-import { runSimulation } from '../src/simulation/engine.ts';
-import type { SimulationParams } from '../src/simulation/types.ts';
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { logger } from 'firebase-functions';
+import { runSimulation } from '../../src/simulation/engine';
+import type { SimulationParams } from '../../src/simulation/types';
+import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = express();
-const PORT = Number(process.env.PORT || 10000);
+initializeApp();
+const db = getFirestore(undefined, firebaseConfig.firestoreDatabaseId);
+const REGION = 'asia-south1';
 const MODEL_VERSION = 'maneuvermargin-physics-1.0.0';
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || '*').split(',').map(v => v.trim()).filter(Boolean);
-app.disable('x-powered-by');
-app.use(cors({ origin: (origin, callback) => {
-  if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
-  return callback(new Error('Origin not allowed by CORS.'));
-}}));
-app.use(express.json({ limit: '32kb' }));
 
-// Lightweight per-instance abuse protection; use a managed gateway for production scale.
-const requests = new Map<string, { count: number; resetAt: number }>();
-app.use('/api', (req: Request, res: Response, next: NextFunction) => {
-  const key = req.ip || 'unknown';
-  const now = Date.now();
-  const current = requests.get(key);
-  if (!current || current.resetAt <= now) requests.set(key, { count: 1, resetAt: now + 60_000 });
-  else if (++current.count > 30) return res.status(429).json({ error: 'Rate limit reached. Try again in a minute.' });
-  next();
-});
-
-const rules: Record<keyof SimulationParams, [number, number] | 'boolean' | readonly string[]> = {
+const PARAM_RANGES: Record<keyof SimulationParams, [number, number] | 'boolean' | readonly string[]> = {
   riderSpeedKmh: [15, 75], pedSpeedMs: [0.6, 3.2], reactionTimeS: [0.4, 1.8],
   friction: [0.25, 0.9], visibilityM: [8, 50], lateralSpaceM: [1, 4.5],
   pedBehavior: ['steady', 'hesitate', 'dash', 'reverse'], hasParkedVehicle: 'boolean',
   parkedVehicleOffsetM: [0, 30], crossingRelocatedM: [-15, 25], hasRefugeIsland: 'boolean',
   hasTrafficCalming: 'boolean', improvedLighting: 'boolean'
 };
+
 function validateParams(value: unknown): SimulationParams {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('params must be a JSON object.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new HttpsError('invalid-argument', 'Simulation params must be an object.');
+  }
   const input = value as Record<string, unknown>;
-  const expected = Object.keys(rules);
-  if (Object.keys(input).length !== expected.length || expected.some(k => !(k in input)) || Object.keys(input).some(k => !expected.includes(k))) {
-    throw new Error('Provide every supported simulation parameter and no additional fields.');
+  const expected = Object.keys(PARAM_RANGES);
+  if (Object.keys(input).some((key) => !expected.includes(key))) {
+    throw new HttpsError('invalid-argument', 'Unknown simulation parameter supplied.');
   }
   for (const key of expected) {
-    const rule = rules[key as keyof SimulationParams];
+    const rule = PARAM_RANGES[key as keyof SimulationParams];
     const v = input[key];
     if (Array.isArray(rule)) {
       if (typeof rule[0] === 'number') {
-        const [min, max] = rule as [number, number];
-        if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) throw new Error(`${key} must be between ${min} and ${max}.`);
-      } else if (!(rule as readonly string[]).includes(String(v))) throw new Error(`${key} has an unsupported value.`);
-    } else if (typeof v !== 'boolean') throw new Error(`${key} must be boolean.`);
+        const [min, max] = rule as readonly [number, number];
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
+          throw new HttpsError('invalid-argument', `${key} must be between ${min} and ${max}.`);
+        }
+      } else if (!(rule as readonly string[]).includes(String(v))) {
+        throw new HttpsError('invalid-argument', `${key} has an unsupported value.`);
+      }
+    } else if (rule === 'boolean') {
+      if (typeof v !== 'boolean') throw new HttpsError('invalid-argument', `${key} must be boolean.`);
+    }
   }
   return input as unknown as SimulationParams;
 }
 
-app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'maneuvermargin-physics-api', modelVersion: MODEL_VERSION }));
-app.post('/api/simulate', (req, res) => {
+/** Authoritative server-side simulation. Requires Firebase Authentication and workspace membership. */
+export const executePhysicsSimulation = onCall({
+  region: REGION,
+  timeoutSeconds: 120,
+  memory: '1GiB',
+  enforceAppCheck: false,
+}, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to run a cloud simulation.');
+  const { workspaceId } = (request.data || {}) as { workspaceId?: unknown };
+  if (typeof workspaceId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(workspaceId)) {
+    throw new HttpsError('invalid-argument', 'A valid workspaceId is required.');
+  }
+  const params = validateParams((request.data as { params?: unknown }).params);
+  const workspaceRef = db.doc(`workspaces/${workspaceId}`);
+  const [workspace, membership] = await Promise.all([
+    workspaceRef.get(), db.doc(`workspaces/${workspaceId}/members/${request.auth.uid}`).get()
+  ]);
+  if (!workspace.exists) throw new HttpsError('not-found', 'Workspace not found.');
+  const ownerId = workspace.get('ownerId');
+  if (ownerId !== request.auth.uid && !membership.exists) {
+    throw new HttpsError('permission-denied', 'You are not a member of this workspace.');
+  }
+  const role = membership.exists ? membership.get('role') : 'owner';
+  if (ownerId !== request.auth.uid && !['owner', 'editor'].includes(String(role))) {
+    throw new HttpsError('permission-denied', 'Viewer access cannot execute simulations.');
+  }
+
   try {
-    const params = validateParams(req.body?.params);
-    const started = performance.now();
+    const started = Date.now();
     const output = runSimulation(params);
-    const executionMs = Math.round(performance.now() - started);
-    return res.json({ output, executionId: randomUUID(), modelVersion: MODEL_VERSION, executionMs });
+    const executionMs = Date.now() - started;
+    const runRef = workspaceRef.collection('physicsExecutions').doc();
+    await runRef.set({
+      workspaceId, userId: request.auth.uid, modelVersion: MODEL_VERSION,
+      inputParameters: params,
+      summary: {
+        bestMode: output.bestMode,
+        brakingStatus: output.braking.status,
+        steeringStatus: output.steering.status,
+        combinedStatus: output.combined.status,
+        minimumClearanceM: Math.min(output.braking.minClearanceM, output.steering.minClearanceM, output.combined.minClearanceM),
+        collisionByMode: { braking: output.braking.collided, steering: output.steering.collided, combined: output.combined.collided },
+        monteCarloFeasibleRate: output.monteCarlo.feasibleRate,
+        monteCarloCollisionRate: output.monteCarlo.collisionRate,
+      },
+      executionMs, createdAt: FieldValue.serverTimestamp(),
+    });
+    return { output, executionId: runRef.id, modelVersion: MODEL_VERSION, executionMs };
   } catch (error) {
-    return res.status(400).json({ error: error instanceof Error ? error.message : 'Invalid simulation request.' });
+    logger.error('Physics simulation failed', { workspaceId, uid: request.auth.uid, error });
+    throw new HttpsError('internal', 'The physics simulation could not be completed.');
   }
 });
 
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  res.status(400).json({ error: err.message || 'Request failed.' });
-});
-app.listen(PORT, '0.0.0.0', () => console.log(`ManeuverMargin physics API listening on ${PORT}`));
+ 
